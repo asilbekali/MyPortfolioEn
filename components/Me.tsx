@@ -62,7 +62,7 @@ export default function Me() {
           </motion.div>
         </div>
 
-        {/* DESCRIPTION (UNCHANGED) */}
+        {/* DESCRIPTION */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -75,34 +75,43 @@ export default function Me() {
           solutions.
         </motion.p>
 
-        {/* 🔥 ONLY ADDED WRAPPER ANIMATION (NO CHANGES INSIDE) */}
+        {/* ACTIONS */}
         <motion.div
           initial={{ y: 60, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }}
           className="flex flex-col sm:flex-row flex-wrap items-center gap-4 sm:gap-6"
         >
-          {/* CONTACT (UNCHANGED) */}
+          {/* CONTACT */}
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            onClick={() =>
+              (window.location.href = "mailto:asilbekabdugafforov7@gmail.com")
+            }
             className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white text-black px-6 py-3 rounded-xl font-medium shadow-md"
           >
             <AlternateEmailIcon sx={{ fontSize: 20 }} />
             Contact Me
           </motion.button>
 
-          {/* PROJECTS (UNCHANGED) */}
+          {/* PROJECTS */}
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            onClick={() =>
+              window.open(
+                "https://github.com/asilbekali?tab=repositories",
+                "_blank",
+              )
+            }
             className="w-full sm:w-auto flex items-center justify-center gap-2 border border-gray-700 px-6 py-3 rounded-xl font-medium"
           >
             <TerminalIcon sx={{ fontSize: 20 }} />
             View Projects
           </motion.button>
 
-          {/* SOCIALS (UNCHANGED) */}
+          {/* SOCIALS */}
           <div className="flex items-center gap-5 text-gray-400">
             <SocialIcon
               Icon={GitHubIcon}
@@ -116,7 +125,7 @@ export default function Me() {
         </motion.div>
       </div>
 
-      {/* MODAL (UNCHANGED) */}
+      {/* MODAL */}
       <AnimatePresence>
         {showModal && (
           <motion.div
@@ -152,7 +161,7 @@ export default function Me() {
   );
 }
 
-/* SOCIAL ICON (UNCHANGED) */
+/* SOCIAL ICON */
 const SocialIcon: React.FC<SocialIconProps> = ({ Icon, href, onClick }) => {
   const content = (
     <motion.div
