@@ -57,7 +57,7 @@ export default function Me() {
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold leading-tight">
               Hey, I'm <span className="text-purple-400">Asilbek</span>
               <br />
-              <span className="text-gray-400">A</span> Full Stack Developer
+              <span className="text-gray-400">A</span> Full-Stack Software Engineer
             </h1>
           </motion.div>
         </div>
@@ -68,7 +68,7 @@ export default function Me() {
           animate={{ opacity: 1 }}
           className="text-gray-400 text-sm sm:text-lg md:text-xl mb-8 sm:mb-10 leading-relaxed"
         >
-          Full Stack Developer focused on building scalable backend systems and
+          Full-Stack Software Engineer focused on building scalable backend systems and
           modern web applications. I work with{" "}
           <span className="text-white">Node.js, NestJS, Prisma</span> and love
           turning complex problems into clean architecture and real-world
