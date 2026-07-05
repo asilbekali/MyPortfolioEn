@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, Transition } from "framer-motion";
 
 // MUI Icons
 import GitHubIcon from "@mui/icons-material/GitHub";
@@ -21,8 +21,13 @@ interface SocialIconProps {
   onClick?: () => void;
 }
 
-// iOS-style spring curve
-const iosSpring = { type: "spring", stiffness: 300, damping: 24, mass: 0.9 };
+// iOS-style spring curve — explicitly typed so TS accepts "spring" as a literal
+const iosSpring: Transition = {
+  type: "spring",
+  stiffness: 300,
+  damping: 24,
+  mass: 0.9,
+};
 
 export default function Me() {
   const [showModal, setShowModal] = useState(false);
