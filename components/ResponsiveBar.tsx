@@ -98,7 +98,7 @@ export default function ResponsiveAppBar() {
                 },
               }}
             >
-              Full Stack Developer
+              Full-Stack Software Engineer
             </Typography>
           </motion.div>
 
@@ -162,7 +162,7 @@ export default function ResponsiveAppBar() {
                 },
               }}
             >
-              Full Stack Developer
+              Full-Stack Software Engineer
             </Typography>
           </motion.div> */}
         </Toolbar>
