@@ -1,46 +1,35 @@
 "use client";
 
-import AppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
-import Typography from "@mui/material/Typography";
-import Container from "@mui/material/Container";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 
 const techs = [
   "theasilbek.hq",
-  "HTML",
-  "CSS",
-  "JavaScript",
   "TypeScript",
   "React",
   "Next.js",
   "Node.js",
-  "Express.js",
   "NestJS",
   "Prisma",
-  "MongoDB",
   "PostgreSQL",
   "Docker",
 ];
 
 export default function ResponsiveAppBar() {
   const [index, setIndex] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % techs.length);
-    }, 2000);
-
+    }, 2200);
     return () => clearInterval(interval);
   }, []);
 
@@ -48,125 +37,51 @@ export default function ResponsiveAppBar() {
   const isBrand = text === "theasilbek.hq";
 
   return (
-    <AppBar
-      position="fixed"
-      elevation={0}
-      sx={{
-        zIndex: 1300,
-        background: "rgba(0,0,0,0.6)",
-        backdropFilter: "blur(14px)",
-        borderBottom: "1px solid rgba(255,255,255,0.08)",
-      }}
+    <header
+      className={`fixed inset-x-0 top-0 z-[1300] transition-all duration-300 ${
+        scrolled
+          ? "border-b border-white/10 bg-black/60 backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent"
+      }`}
     >
-      <Container maxWidth="xl">
-        <Toolbar
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            flexDirection: isMobile ? "column" : "row",
-            gap: isMobile ? 1 : 0,
-            py: isMobile ? 1 : 0,
-          }}
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
+        {/* BRAND */}
+        <motion.a
+          href="#"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="flex items-center gap-2.5"
         >
-          
-          {/* LEFT ANIMATED TEXT */}
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-purple-500/30 to-blue-500/20 font-mono text-sm font-bold text-white">
+            A
+          </span>
+          <span className="hidden text-[15px] font-semibold tracking-tight text-white sm:inline">
+            Asilbek
+            <span className="text-purple-400">.</span>
+          </span>
+        </motion.a>
 
-<motion.div whileHover={{ scale: 1.05, y: -2 }}>
-            <Typography
-              sx={{
-                fontSize: isMobile ? "15px" : "17px",
-                letterSpacing: "1px",
-                opacity: 0.85,
-                fontWeight: 500,
-                cursor: "pointer",
-                position: "relative",
-                "&::after": {
-                  content: '""',
-                  position: "absolute",
-                  left: 0,
-                  bottom: -3,
-                  width: "0%",
-                  height: "2px",
-                  background: "#a855f7",
-                  transition: "0.3s",
-                },
-                "&:hover::after": {
-                  width: "100%",
-                },
-                "&:hover": {
-                  textShadow: "0 0 10px rgba(168,85,247,0.7)",
-                },
-              }}
-            >
-              Full-Stack Software Engineer
-            </Typography>
-          </motion.div>
-
-          <Box
-            sx={{
-              height: 24,
-              overflow: "hidden",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: isMobile ? "center" : "flex-start",
-            }}
-          >
+        {/* ANIMATED TECH TICKER */}
+        <div className="flex items-center gap-2.5 font-mono text-[13px] sm:text-sm">
+          <span className="hidden text-gray-500 sm:inline">building with</span>
+          <div className="flex h-6 items-center overflow-hidden">
             <AnimatePresence mode="wait">
-              <motion.div
+              <motion.span
                 key={text}
-                initial={{ y: 18, opacity: 0 }}
+                initial={{ y: 16, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -18, opacity: 0 }}
-                transition={{ duration: 0.35 }}
+                exit={{ y: -16, opacity: 0 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className={`font-semibold tracking-wide ${
+                  isBrand ? "text-purple-400" : "text-white"
+                }`}
               >
-                <Typography
-                  sx={{
-                    fontFamily: "'Roboto Mono', monospace",
-                    fontWeight: 700,
-                    fontSize: isMobile ? "13px" : "15px",
-                    color: isBrand ? "#a855f7" : "#ffffff",
-                    letterSpacing: "1px",
-                  }}
-                >
-                  {text}
-                </Typography>
-              </motion.div>
+                {text}
+              </motion.span>
             </AnimatePresence>
-          </Box>
-
-          {/* RIGHT STATIC */}
-          {/* <motion.div whileHover={{ scale: 1.05, y: -2 }}>
-            <Typography
-              sx={{
-                fontSize: isMobile ? "15px" : "17px",
-                letterSpacing: "1px",
-                opacity: 0.85,
-                fontWeight: 500,
-                cursor: "pointer",
-                position: "relative",
-                "&::after": {
-                  content: '""',
-                  position: "absolute",
-                  left: 0,
-                  bottom: -3,
-                  width: "0%",
-                  height: "2px",
-                  background: "#a855f7",
-                  transition: "0.3s",
-                },
-                "&:hover::after": {
-                  width: "100%",
-                },
-                "&:hover": {
-                  textShadow: "0 0 10px rgba(168,85,247,0.7)",
-                },
-              }}
-            >
-              Full-Stack Software Engineer
-            </Typography>
-          </motion.div> */}
-        </Toolbar>
-      </Container>
-    </AppBar>
+          </div>
+        </div>
+      </div>
+    </header>
   );
 }
