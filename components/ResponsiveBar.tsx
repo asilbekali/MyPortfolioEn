@@ -1,87 +1,79 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Logo } from "@/components/ui";
+import { useContact } from "@/components/ContactModal";
 
-const techs = [
-  "theasilbek.hq",
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Node.js",
-  "NestJS",
-  "Prisma",
-  "PostgreSQL",
-  "Docker",
+const links = [
+  { href: "#work", label: "Work" },
+  { href: "#capabilities", label: "Capabilities" },
+  { href: "#compare", label: "Why me" },
+  { href: "#meet", label: "About" },
 ];
 
 export default function ResponsiveAppBar() {
-  const [index, setIndex] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % techs.length);
-    }, 2200);
-    return () => clearInterval(interval);
-  }, []);
-
-  const text = techs[index];
-  const isBrand = text === "theasilbek.hq";
+  const [open, setOpen] = useState(false);
+  const openContact = useContact();
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-[1300] transition-all duration-300 ${
-        scrolled
-          ? "border-b border-white/10 bg-black/60 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
-        {/* BRAND */}
-        <motion.a
-          href="#"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          className="flex items-center gap-2.5"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-purple-500/30 to-blue-500/20 font-mono text-sm font-bold text-white">
-            A
-          </span>
-          <span className="hidden text-[15px] font-semibold tracking-tight text-white sm:inline">
-            Asilbek
-            <span className="text-purple-400">.</span>
-          </span>
-        </motion.a>
+    <header className="fixed inset-x-0 top-0 z-[1300] border-b border-line bg-background/85 backdrop-blur-xl">
+      <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-5">
+        <a href="#top" className="flex items-center gap-1.5 text-[22px] font-semibold tracking-[-0.04em]">
+          <Logo />
+          asilbek
+        </a>
 
-        {/* ANIMATED TECH TICKER */}
-        <div className="flex items-center gap-2.5 font-mono text-[13px] sm:text-sm">
-          <span className="hidden text-gray-500 sm:inline">building with</span>
-          <div className="flex h-6 items-center overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={text}
-                initial={{ y: 16, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -16, opacity: 0 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className={`font-semibold tracking-wide ${
-                  isBrand ? "text-purple-400" : "text-white"
-                }`}
-              >
-                {text}
-              </motion.span>
-            </AnimatePresence>
-          </div>
+        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15px] text-ink-soft/80 md:flex">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} className="transition-colors hover:text-black">
+              {l.label}
+            </a>
+          ))}
         </div>
-      </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={openContact}
+            className="rounded-full bg-black px-5 py-2.5 text-[15px] font-medium text-white transition-transform hover:scale-[1.03] active:scale-[0.97]"
+          >
+            Contact me
+          </button>
+          <button
+            aria-label="Menu"
+            onClick={() => setOpen((v) => !v)}
+            className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border border-line md:hidden"
+          >
+            <span className={`h-[1.5px] w-4 bg-black transition-transform ${open ? "translate-y-[3.25px] rotate-45" : ""}`} />
+            <span className={`h-[1.5px] w-4 bg-black transition-transform ${open ? "-translate-y-[3.25px] -rotate-45" : ""}`} />
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-line md:hidden"
+          >
+            <div className="px-4 py-3">
+              {links.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="display block py-2.5 text-3xl"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

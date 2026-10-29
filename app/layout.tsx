@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Kode_Mono } from "next/font/google";
 import "./globals.css";
 import ResponsiveAppBar from "@/components/ResponsiveBar";
+import SmoothScroll from "@/components/SmoothScroll";
+import { ContactProvider } from "@/components/ContactModal";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/context/context/ThemeContext";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const kodeMono = Kode_Mono({
+  variable: "--font-kode-mono",
   subsets: ["latin"],
 });
 
@@ -24,17 +26,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          overflow: "hidden",
-        }}
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${inter.variable} ${kodeMono.variable} antialiased`}>
         <ThemeProvider>
           <AppRouterCacheProvider>
-            <ResponsiveAppBar />
-            {children}
+            <ContactProvider>
+              <SmoothScroll />
+              <ResponsiveAppBar />
+              {children}
+            </ContactProvider>
           </AppRouterCacheProvider>
         </ThemeProvider>
       </body>

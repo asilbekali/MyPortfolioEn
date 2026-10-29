@@ -1,314 +1,202 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence, Transition, Variants } from "framer-motion";
-
-// MUI Icons
-import GitHubIcon from "@mui/icons-material/GitHub";
-import LinkedInIcon from "@mui/icons-material/LinkedIn";
-import XIcon from "@mui/icons-material/X";
-import TerminalIcon from "@mui/icons-material/Terminal";
-import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
-import TelegramIcon from "@mui/icons-material/Telegram";
-import PhoneIcon from "@mui/icons-material/Phone";
-import VerifiedIcon from "@mui/icons-material/Verified";
+import Image from "next/image";
+import { useState } from "react";
+import { motion, Variants } from "framer-motion";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlined";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
+import { featured } from "@/data/projects";
+import { ease, Logo } from "@/components/ui";
 
-import { SvgIconProps } from "@mui/material";
-
-interface SocialIconProps {
-  Icon: React.ElementType<SvgIconProps>;
-  href?: string;
-  onClick?: () => void;
-  label: string;
-}
-
-// iOS-style spring curve — explicitly typed so TS accepts "spring" as a literal
-const iosSpring: Transition = {
-  type: "spring",
-  stiffness: 300,
-  damping: 24,
-  mass: 0.9,
-};
-
-// Staggered fade-up reveal
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
-};
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 22 },
-  show: {
+const blurIn: Variants = {
+  hidden: { opacity: 0, y: 18, filter: "blur(12px)" },
+  show: (d: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
+    filter: "blur(0px)",
+    transition: { duration: 1, ease, delay: d },
+  }),
 };
 
-const stack = [
-  "TypeScript",
-  "Node.js",
-  "NestJS",
-  "Prisma",
-  "PostgreSQL",
-  "MongoDB",
-  "React",
-  "Next.js",
-  "Docker",
-];
-
 export default function Me() {
-  const [showModal, setShowModal] = useState(false);
-  const handleXClick = () => setShowModal(true);
-
   return (
-    <div className="grain relative flex h-[100dvh] items-center justify-center overflow-hidden bg-[#050505] font-sans text-white">
-      {/* BACKGROUND LAYERS */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.18]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage:
-            "radial-gradient(ellipse 75% 60% at 50% 45%, #000 35%, transparent 100%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 75% 60% at 50% 45%, #000 35%, transparent 100%)",
-        }}
-      />
-      <div className="glow-pulse pointer-events-none absolute left-1/2 top-1/4 h-[380px] w-[380px] -translate-x-1/2 rounded-full bg-purple-600/20 blur-[130px] sm:h-[520px] sm:w-[520px]" />
-      <div className="pointer-events-none absolute left-[74%] top-1/3 h-[220px] w-[220px] -translate-x-1/2 rounded-full bg-blue-600/15 blur-[120px] sm:h-[340px] sm:w-[340px]" />
-      <div className="pointer-events-none absolute bottom-8 left-[22%] h-[200px] w-[200px] rounded-full bg-fuchsia-600/10 blur-[120px]" />
+    <section id="top" className="relative overflow-hidden pt-16">
+      {/* THREE-COLUMN HERO */}
+      <div className="relative mx-auto grid max-w-[1180px] gap-10 px-4 pt-14 sm:px-6 md:grid-cols-[1.35fr_0.85fr_0.85fr] md:gap-0 md:pt-24">
+        <motion.div
+          variants={blurIn}
+          custom={0.05}
+          initial="hidden"
+          animate="show"
+          className="relative z-10 md:border-l md:border-black/15 md:pl-10"
+        >
+          <h1 className="display text-[clamp(2.5rem,4.6vw,3.9rem)]">
+            Full-Stack
+            <br />
+            Software
+            <br />
+            Engineer<span className="text-accent">.</span>
+          </h1>
+        </motion.div>
 
-      {/* CONTENT */}
-      <motion.main
-        variants={container}
+        {/* PORTRAIT */}
+        <motion.div
+          variants={blurIn}
+          custom={0.25}
+          initial="hidden"
+          animate="show"
+          className="relative mx-auto h-[300px] w-[260px] md:-mb-40 md:h-[440px] md:w-full"
+        >
+          <img
+            src="/me.jpeg"
+            alt="Asilbek"
+            draggable={false}
+            className="h-full w-full object-cover object-top grayscale contrast-[1.05]"
+            style={{
+              maskImage:
+                "radial-gradient(ellipse 60% 62% at 50% 42%, #000 55%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 60% 62% at 50% 42%, #000 55%, transparent 100%)",
+            }}
+          />
+        </motion.div>
+
+        <motion.div
+          variants={blurIn}
+          custom={0.4}
+          initial="hidden"
+          animate="show"
+          className="relative z-10 md:border-l md:border-r md:border-black/15 md:px-9"
+        >
+          <p className="mono mb-3 text-[13px] uppercase text-muted">[ My motto ]</p>
+          <p className="mb-4 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em]">
+            From nothing to everything<span className="text-accent">!</span>
+          </p>
+          <p className="text-[16px] leading-relaxed text-ink-soft/80">
+            I take products from an{" "}
+            <span className="text-accent">empty repo to production</span>{" "}—
+            backend, frontend and AI, built end to end with NestJS, Prisma
+            &amp; Next.js.
+          </p>
+        </motion.div>
+      </div>
+
+      {/* STAGE: curtains + app mockup */}
+      <motion.div
+        variants={blurIn}
+        custom={0.55}
         initial="hidden"
         animate="show"
-        className="relative z-10 flex w-full max-w-2xl flex-col items-center px-5 text-center"
+        className="relative mt-16 md:mt-6"
       >
-        {/* AVAILABILITY BADGE */}
-        <motion.div variants={fadeUp} className="mb-6 sm:mb-7">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[11px] font-medium text-gray-300 backdrop-blur-md sm:text-xs">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
-            </span>
-            Available for new opportunities
-          </span>
-        </motion.div>
-
-        {/* AVATAR */}
-        <motion.div variants={fadeUp} className="relative mb-5 sm:mb-6">
-          <motion.div
-            animate={{ y: [0, -7, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="relative"
-          >
-            <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-purple-500/60 via-fuchsia-400/40 to-blue-500/60 blur-md" />
-            <motion.div
-              whileHover={{ scale: 1.06, rotate: 2 }}
-              whileTap={{ scale: 0.97 }}
-              transition={iosSpring}
-              className="relative h-20 w-20 overflow-hidden rounded-full border-[3px] border-white/10 bg-[#111] shadow-2xl ring-1 ring-white/10 sm:h-24 sm:w-24"
+        <Curtains />
+        <div className="relative z-10 mx-auto -mt-[260px] max-w-[1120px] px-3 sm:-mt-[300px] sm:px-6">
+          <div className="mb-5 flex justify-center">
+            <a
+              href="#work"
+              className="group inline-flex items-center gap-2 rounded-full bg-black px-7 py-4 text-[17px] font-medium text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.03] active:scale-[0.98]"
             >
-              <img
-                src="/me.jpeg"
-                alt="Asilbek"
-                className="h-full w-full object-cover object-center"
-                draggable={false}
-              />
-            </motion.div>
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ ...iosSpring, delay: 0.5 }}
-              className="absolute bottom-0 right-0 rounded-full bg-[#050505] p-[3px] shadow-lg"
-            >
-              <VerifiedIcon sx={{ fontSize: 22 }} className="text-blue-400" />
-            </motion.div>
-          </motion.div>
-        </motion.div>
-
-        {/* NAME + TITLE */}
-        <motion.p
-          variants={fadeUp}
-          className="mb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-purple-400/80 sm:text-sm"
-        >
-          Full-Stack Software Engineer
-        </motion.p>
-        <motion.h1
-          variants={fadeUp}
-          className="mb-4 text-4xl font-bold leading-[1.05] tracking-tight sm:mb-5 sm:text-6xl"
-        >
-          Hey, I&apos;m{" "}
-          <span className="shimmer-text bg-gradient-to-r from-purple-400 via-fuchsia-300 to-blue-400 bg-clip-text text-transparent">
-            Asilbek
-          </span>
-        </motion.h1>
-
-        {/* DESCRIPTION */}
-        <motion.p
-          variants={fadeUp}
-          className="mb-7 max-w-xl text-sm leading-relaxed text-gray-400 sm:mb-8 sm:text-lg"
-        >
-          I build scalable backend systems and modern web apps — turning complex
-          problems into <span className="text-white">clean architecture</span>{" "}
-          with <span className="text-white">Node.js, NestJS &amp; Prisma</span>.
-        </motion.p>
-
-        {/* ACTIONS */}
-        <motion.div
-          variants={fadeUp}
-          className="mb-7 flex w-full flex-col items-center gap-3 sm:mb-8 sm:w-auto sm:flex-row sm:gap-4"
-        >
-          <motion.button
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            transition={iosSpring}
-            onClick={() =>
-              (window.location.href = "mailto:asilbekabdugafforov7@gmail.com")
-            }
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-medium text-black shadow-[0_0_30px_-8px_rgba(255,255,255,0.5)] transition-shadow hover:shadow-[0_0_40px_-6px_rgba(255,255,255,0.7)] sm:w-auto sm:py-3.5"
-          >
-            <AlternateEmailIcon sx={{ fontSize: 20 }} />
-            Contact Me
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            transition={iosSpring}
-            onClick={() =>
-              window.open(
-                "https://github.com/asilbekali?tab=repositories",
-                "_blank",
-              )
-            }
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 font-medium text-white backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/10 sm:w-auto sm:py-3.5"
-          >
-            <TerminalIcon sx={{ fontSize: 20 }} />
-            View Projects
-            <ArrowOutwardIcon
-              sx={{ fontSize: 16 }}
-              className="opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </motion.button>
-        </motion.div>
-
-        {/* SOCIALS */}
-        <motion.div
-          variants={fadeUp}
-          className="mb-8 flex items-center gap-1 sm:mb-9"
-        >
-          <SocialIcon
-            Icon={GitHubIcon}
-            href="https://github.com/asilbekali"
-            label="GitHub"
-          />
-          <SocialIcon
-            Icon={LinkedInIcon}
-            href="https://linkedin.com"
-            label="LinkedIn"
-          />
-          <SocialIcon Icon={XIcon} onClick={handleXClick} label="X" />
-          <SocialIcon
-            Icon={TelegramIcon}
-            href="https://t.me/asilbek_nt"
-            label="Telegram"
-          />
-          <SocialIcon Icon={PhoneIcon} href="tel:+998777567882" label="Call" />
-        </motion.div>
-
-        {/* TECH STACK MARQUEE */}
-        <motion.div variants={fadeUp} className="w-full">
-          <div className="marquee-mask relative overflow-hidden">
-            <div className="marquee-track flex w-max gap-2.5">
-              {[...stack, ...stack].map((tech, i) => (
-                <span
-                  key={i}
-                  className="whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-gray-400 sm:text-sm"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+              See my work
+              <ArrowOutwardIcon sx={{ fontSize: 18 }} className="transition-transform group-hover:rotate-45" />
+            </a>
           </div>
-        </motion.div>
-      </motion.main>
+          <AppMockup />
+        </div>
+      </motion.div>
+    </section>
+  );
+}
 
-      {/* MODAL */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            onClick={() => setShowModal(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.85, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.85, opacity: 0, y: 20 }}
-              transition={iosSpring}
-              onClick={(e) => e.stopPropagation()}
-              className="max-w-sm rounded-2xl border border-white/10 bg-[#111]/90 p-6 text-center shadow-2xl backdrop-blur-xl"
-            >
-              <h2 className="mb-2 text-xl font-bold">😄 Oops!</h2>
-              <p className="text-gray-300">
-                Sorry, I don&apos;t use X (Twitter). I&apos;m focused on building
-                real backend systems 🚀
-              </p>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.94 }}
-                transition={iosSpring}
-                onClick={() => setShowModal(false)}
-                className="mt-4 rounded-lg bg-white px-4 py-2 font-medium text-black"
-              >
-                Close
-              </motion.button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+function Curtains() {
+  return (
+    <div className="relative h-[300px] overflow-hidden sm:h-[340px]">
+      {/* side photos */}
+      <div className="absolute inset-y-0 left-0 w-[12%]">
+        <Image src="/work/nasiya.jpg" alt="" fill sizes="12vw" className="object-cover" />
+      </div>
+      <div className="absolute inset-y-0 right-0 w-[12%]">
+        <Image src="/work/lexora.jpg" alt="" fill sizes="12vw" className="object-cover" />
+      </div>
+      {/* thin white arcs between photo and curtain */}
+      <div className="absolute inset-y-0 left-[9%] w-[8%] rounded-tl-[100%] bg-background" />
+      <div className="absolute inset-y-0 right-[9%] w-[8%] rounded-tr-[100%] bg-background" />
+      {/* red curtain */}
+      <div className="absolute inset-y-0 left-[11%] right-[11%] rounded-t-[4px] bg-accent" />
+      {/* white stage cut */}
+      <div className="absolute left-1/2 top-0 h-[220%] w-[78%] -translate-x-1/2 rounded-[50%] bg-background sm:w-[70%]" />
     </div>
   );
 }
 
-/* SOCIAL ICON */
-const SocialIcon: React.FC<SocialIconProps> = ({
-  Icon,
-  href,
-  onClick,
-  label,
-}) => {
-  const content = (
-    <motion.div
-      whileHover={{ scale: 1.15, y: -3 }}
-      whileTap={{ scale: 0.9 }}
-      transition={iosSpring}
-      aria-label={label}
-      title={label}
-      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-transparent text-gray-400 transition-colors hover:border-white/10 hover:bg-white/5 hover:text-white"
-      onClick={onClick}
-    >
-      <Icon sx={{ fontSize: 22 }} />
-    </motion.div>
-  );
+function AppMockup() {
+  const [active, setActive] = useState(0);
+  const p = featured[active];
 
-  if (href) {
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={label}
-      >
-        {content}
-      </a>
-    );
-  }
-  return content;
-};
+  return (
+    <div className="rim rounded-[28px] p-2 sm:p-3">
+      <div className="overflow-hidden rounded-[20px] border border-line bg-white">
+        {/* tab bar */}
+        <div className="flex items-center gap-3 overflow-x-auto border-b border-line px-4 py-3 text-[12px] text-muted">
+          <span className="flex shrink-0 items-center gap-1.5 font-semibold text-black">
+            <Logo className="h-4 w-4" /> asilbek
+          </span>
+          <span className="shrink-0">/ Open projects</span>
+          {featured.slice(0, 4).map((f, i) => (
+            <button
+              key={f.slug}
+              onClick={() => setActive(i)}
+              className={`shrink-0 rounded-md border px-2.5 py-1 transition-colors ${
+                i === active ? "border-line bg-background font-medium text-black" : "border-transparent hover:text-black"
+              }`}
+            >
+              {f.title}
+            </button>
+          ))}
+        </div>
+
+        {/* toolbar */}
+        <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-[12px] text-muted">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white">
+            <ChatBubbleOutlineIcon sx={{ fontSize: 16 }} />
+          </span>
+          <span className="flex rounded-lg border border-line">
+            <ChevronLeftIcon sx={{ fontSize: 18 }} />
+            <ChevronRightIcon sx={{ fontSize: 18 }} />
+          </span>
+          <HomeOutlinedIcon sx={{ fontSize: 18 }} />
+          <span className="hidden sm:inline">Build prototype /</span>
+          <span className="hidden text-black sm:inline">{p.kicker}</span>
+          <span className="ml-auto hidden rounded-lg border border-line px-3 py-1.5 sm:block">
+            {p.stack.join(" · ")}
+          </span>
+        </div>
+
+        {/* body */}
+        <div className="grid gap-4 p-4 md:grid-cols-[1fr_1.5fr] md:p-5">
+          <div className="flex flex-col justify-between gap-6 rounded-2xl bg-background p-5">
+            <div>
+              <p className="mono mb-2 text-[12px] uppercase text-muted">[ {p.year} ]</p>
+              <h3 className="display mb-2 text-[30px]">{p.title}</h3>
+              <p className="mono whitespace-pre-line text-[14px] text-accent">{p.tagline}</p>
+            </div>
+            <p className="text-[14px] leading-relaxed text-ink-soft/80">{p.description}</p>
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+            <motion.div
+              key={p.slug}
+              initial={{ opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, ease }}
+              className="absolute inset-0"
+            >
+              <Image src={p.image!} alt={p.title} fill sizes="(min-width: 768px) 60vw, 100vw" className="object-cover" />
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

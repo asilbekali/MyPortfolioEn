@@ -1,118 +1,84 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050505;
-  --foreground: #ededed;
-  --accent: #a855f7;
+  --background: #fbfbfb;
+  --foreground: #000000;
+  --ink-soft: #1f1f1f;
+  --muted: #8a8a8a;
+  --panel: #eaecf3;
+  --sand: #eae5db;
+  --card-dark: #1c1c1c;
+  --accent: #ff4000;
+  --line: rgba(0, 0, 0, 0.08);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-html {
-  scroll-behavior: smooth;
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-panel: var(--panel);
+  --color-sand: var(--sand);
+  --color-card-dark: var(--card-dark);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-kode-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Selection */
 ::selection {
-  background: rgba(168, 85, 247, 0.3);
+  background: var(--accent);
   color: #ffffff;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
 }
-::-webkit-scrollbar-track {
-  background: #050505;
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
-::-webkit-scrollbar-thumb {
-  background: rgba(168, 85, 247, 0.35);
-  border-radius: 999px;
-  border: 2px solid #050505;
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(168, 85, 247, 0.6);
-}
-
-/* Subtle grain overlay */
-.grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
-/* Animated gradient text */
-@keyframes shimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
-.shimmer-text {
-  background-size: 200% auto;
-  animation: shimmer 6s linear infinite;
+/* Tight grotesk headline */
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
 }
 
-/* Marquee */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee-track {
-  animation: marquee 28s linear infinite;
-}
-.marquee-mask {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12%,
-    #000 88%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12%,
-    #000 88%,
-    transparent
-  );
+/* Mono labels and red subtitles */
+.mono {
+  font-family: var(--font-kode-mono), monospace;
+  letter-spacing: 0.01em;
 }
 
-/* Slow pulse for glows */
-@keyframes glowPulse {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
+/* Glassy rim around showcase panels */
+.rim {
+  background: linear-gradient(180deg, #f1f2f6, #e6e8ee);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 30px 60px -30px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes blink {
   50% {
-    opacity: 0.9;
-    transform: scale(1.08);
+    opacity: 0;
   }
 }
-.glow-pulse {
-  animation: glowPulse 8s ease-in-out infinite;
+.caret {
+  animation: blink 1s steps(1) infinite;
 }
