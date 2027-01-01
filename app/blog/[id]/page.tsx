@@ -14,7 +14,7 @@ import Wire from "@/components/Wire";
 import { formatDate } from "@/lib/date";
 import { getPosts } from "@/lib/posts";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const generateStaticParams = async () => [];
 
 type Props = { params: Promise<{ id: string }> };

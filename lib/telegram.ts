@@ -33,6 +33,18 @@ export async function call<T = unknown>(method: string, body: Record<string, unk
 export const send = (chatId: number | string, text: string) =>
   call("sendMessage", { chat_id: chatId, text, link_preview_options: { is_disabled: true } });
 
+/** The menu beside the message box in the bot. */
+export const setMenu = () =>
+  call("setMyCommands", {
+    commands: [
+      { command: "stats", description: "Visitors and views" },
+      { command: "post", description: "Publish to the blog" },
+      { command: "posts", description: "Open the blog" },
+      { command: "delete", description: "Remove a post" },
+      { command: "help", description: "How it works" },
+    ],
+  });
+
 /** Downloads a file that was sent to the bot. Telegram allows bots up to 20 MB. */
 export async function download(fileId: string) {
   const file = await call<{ file_path: string }>("getFile", { file_id: fileId });

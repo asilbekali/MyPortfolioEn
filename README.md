@@ -34,3 +34,11 @@ With your own domain, also add `NEXT_PUBLIC_SITE_URL`, for example `https://exam
 
 Videos can be up to 20 MB. That is Telegram's limit for bots.
 Only the account in `TELEGRAM_OWNER_ID` can publish.
+
+## Visitors and views
+
+Send `/stats` to the bot. It shows visitors and views for today, yesterday, 7 days, 30 days and all time, the most opened pages, and where people came from.
+
+To switch it on, open your Vercel project, then **Storage**, and create an **Upstash for Redis** store (the free plan is enough). Connect it to the project and redeploy.
+
+The site uses no cookies and keeps no addresses. Open `/?me` once on each of your own devices to keep your visits out of the numbers.

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./site.css";
+import Visit from "@/components/Visit";
 import { siteUrl } from "@/lib/site";
 
 const title = "Asilbek Abdugafforov, software engineer";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         {children}
+        <Visit />
       </body>
     </html>
   );

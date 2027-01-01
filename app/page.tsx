@@ -16,7 +16,7 @@ import Work from "@/components/Work";
 import { stack } from "@/data/content";
 import { getPostsSafely } from "@/lib/posts";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export default async function Home() {
   const posts = (await getPostsSafely()).slice(0, 3);

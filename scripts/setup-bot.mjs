@@ -37,6 +37,7 @@ try {
   });
   await call("setMyCommands", {
     commands: [
+      { command: "stats", description: "Visitors and views" },
       { command: "post", description: "Publish to the blog" },
       { command: "posts", description: "Open the blog" },
       { command: "delete", description: "Remove a post" },

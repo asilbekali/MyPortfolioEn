@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { postExists, removePost, saveMedia, savePart, storageReady, type Media } from "@/lib/posts";
 import { siteUrl } from "@/lib/site";
-import { download, isFromTelegram, ownerId, send, type TgFile, type TgMessage } from "@/lib/telegram";
+import { statsReady, statsText } from "@/lib/stats";
+import { download, isFromTelegram, ownerId, send, setMenu, type TgFile, type TgMessage } from "@/lib/telegram";
 
 export const maxDuration = 60;
 
@@ -17,7 +18,11 @@ For photos or a video, attach them and write /post and the text in the caption. 
 
 Edit your message in Telegram to change the post.
 /posts shows how to find your blog
-/delete 123 removes a post`;
+/delete 123 removes a post
+/stats shows your visitors and views
+
+To keep your own visits out of the numbers, open this once on each of your devices:
+${siteUrl}/?me`;
 
 function pickMedia(m: TgMessage): { file: TgFile; type: Media["type"] } | null {
   if (m.photo?.length) return { file: m.photo[m.photo.length - 1], type: "photo" };
@@ -102,7 +107,15 @@ export async function POST(request: Request) {
     } else if (String(m.from.id) !== ownerId()) {
       if (!edited) reply = `Hi! To write to Asilbek, use the form on ${siteUrl}/#contact`;
     } else if (/^\/(start|help)\b/i.test(text)) {
+      await setMenu().catch(() => {});
       reply = HELP;
+    } else if (/^\/stats\b/i.test(text)) {
+      reply = statsReady()
+        ? await statsText().catch((e) => {
+            console.error("Could not read the numbers", e);
+            return "I could not read the numbers right now. Please try again in a minute.";
+          })
+        : "There is no place to keep the numbers yet. In Vercel, open your project, then Storage, create an Upstash for Redis store and deploy again.";
     } else if (/^\/posts\b/i.test(text)) {
       reply = `Your blog: ${siteUrl}/blog\n\nThe number at the end of a post’s address is its number for /delete.`;
     } else if (/^\/delete\b/i.test(text)) {

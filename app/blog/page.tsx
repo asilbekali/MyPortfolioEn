@@ -9,7 +9,7 @@ import Wire from "@/components/Wire";
 import { contact } from "@/data/content";
 import { getPosts } from "@/lib/posts";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "Blog",
   description: "Notes, photos and videos from Asilbek Abdugafforov.",
