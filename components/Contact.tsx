@@ -1,107 +1,111 @@
 "use client";
 
-import Image from "next/image";
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Connector, Logo, Reveal, ScrollHeading } from "@/components/ui";
-import { contacts, useContact } from "@/components/ContactModal";
+import { useState, type FormEvent } from "react";
+import Glyph from "@/components/Glyph";
+import { Torn, Underline } from "@/components/Ink";
+import { contact } from "@/data/content";
 
-const pages = [
-  { href: "#work", label: "Work" },
-  { href: "#capabilities", label: "Capabilities" },
-  { href: "#compare", label: "Why me" },
-  { href: "#meet", label: "About" },
+const ideas = [
+  { label: "A project", text: "Hi Asilbek, I have a project for you: " },
+  { label: "TH-Labs", text: "Hi Asilbek, I want to try TH-Labs. " },
+  { label: "Just saying hi", text: "Hi Asilbek! " },
 ];
 
+const ways = [
+  { name: "Telegram", icon: "telegram", href: contact.telegram.href },
+  { name: "Instagram", icon: "instagram", href: contact.instagram.href },
+  { name: "Email", icon: "email", href: contact.email.href },
+  { name: "GitHub", icon: "github", href: contact.github.href },
+  { name: "LinkedIn", icon: "linkedin", href: contact.linkedin.href },
+] as const;
+
+type State = "idle" | "sending" | "sent" | "slow" | "failed";
+
 export default function Contact() {
-  const banner = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: banner, offset: ["start end", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
-  const openContact = useContact();
+  const [state, setState] = useState<State>("idle");
+  const [message, setMessage] = useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setState("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      if (!res.ok) return setState(res.status === 429 ? "slow" : "failed");
+      form.reset();
+      setMessage("");
+      setState("sent");
+    } catch {
+      setState("failed");
+    }
+  }
 
   return (
-    <>
-      {/* READY CTA */}
-      <section className="pt-28 sm:pt-36">
-        <Connector className="mb-10" />
-        <div className="px-4 text-center">
-          <ScrollHeading
-            text="Ready to build it?"
-            className="mb-4 text-[clamp(2.2rem,4.4vw,3.4rem)]"
-          />
-          <Reveal>
-            <p className="mb-8 text-[15px] text-ink-soft/70">
-              From nothing to everything — tell me what you want to build.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <button
-                onClick={openContact}
-                className="rounded-full bg-black px-7 py-4 text-[16px] font-medium text-white transition-transform hover:scale-[1.03]"
-              >
-                Contact me
+    <section className="contact" id="contact">
+      <Torn n={3} tone="night" />
+      <div className="wrap">
+        <div>
+          <h2 data-in>
+            Let’s talk
+            <Underline />
+          </h2>
+          <ul className="reach">
+            {ways.map((w) => (
+              <li key={w.name} data-in="pop">
+                <a className={`btn btn-glass reach-${w.icon}`} href={w.href} {...(w.icon === "email" ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+                  <Glyph name={w.icon} />
+                  <span className="fy">{w.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <form onSubmit={submit} data-in="drop">
+          <span className="tape" />
+          <div className="ideas">
+            {ideas.map((t) => (
+              <button key={t.label} type="button" className="chip" onClick={() => setMessage(t.text)}>
+                {t.label}
               </button>
-              <a
-                href="tel:+998777567882"
-                className="rounded-full border border-black/15 bg-white px-7 py-4 text-[16px] font-medium transition-colors hover:border-black"
-              >
-                Call +998 77 756 78 82
-              </a>
-            </div>
-          </Reveal>
-        </div>
-
-        <div ref={banner} className="relative mt-16 h-[56vh] min-h-[340px] overflow-hidden">
-          <motion.div style={{ scale }} className="absolute inset-0">
-            <Image src="/work/cta.jpg" alt="" fill sizes="100vw" className="object-cover" />
-          </motion.div>
-          <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-background to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black to-transparent" />
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="bg-black text-white">
-        <div className="mx-auto max-w-[1180px] px-4 pb-10 pt-12 sm:px-6">
-          <div className="flex flex-wrap items-start justify-between gap-10">
-            <div>
-              <Logo className="mb-5 h-9 w-9" />
-              <p className="text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.1] tracking-[-0.035em]">
-                Full-Stack Software Engineer,
-                <br />
-                <span className="text-white/45">From Nothing to Everything</span>
-                <span className="text-accent">!</span>
-              </p>
-            </div>
-            <div className="text-[14px]">
-              <p className="mb-3 font-medium">Pages</p>
-              {pages.map((p) => (
-                <a key={p.href} href={p.href} className="block py-1 text-white/50 transition-colors hover:text-white">
-                  {p.label}
-                </a>
-              ))}
-            </div>
+            ))}
           </div>
-
-          <div className="mt-20 flex flex-wrap items-center justify-between gap-6 text-[13px] text-white/40">
-            <span>© {new Date().getFullYear()} Asilbek Abdug&apos;afforov · Tashkent</span>
-            <div className="flex items-center gap-2">
-              {contacts.map(({ Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith("http") ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  title={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white hover:text-black"
-                >
-                  <Icon sx={{ fontSize: 20 }} />
-                </a>
-              ))}
-            </div>
+          <label>
+            Your message
+            <textarea className="hand" name="message" rows={5} required maxLength={3000} value={message} onChange={(e) => setMessage(e.target.value)} />
+          </label>
+          <div className="two">
+            <label>
+              Your name
+              <input className="hand" name="name" required maxLength={80} autoComplete="name" />
+            </label>
+            <label>
+              Email or Telegram
+              <input className="hand" name="reply" required maxLength={120} autoComplete="email" />
+            </label>
           </div>
-        </div>
-      </footer>
-    </>
+          <label className="trap" aria-hidden="true">
+            Website
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+          <button type="submit" className="btn btn-main" disabled={state === "sending"}>
+            <span className="fy">{state === "sending" ? "Sending" : "Send message"}</span>
+          </button>
+          <p className="status" role="status">
+            {state === "sent" && "Sent. I’ll write back soon."}
+            {state === "slow" && "Too many messages. Try again in 10 minutes."}
+            {state === "failed" && (
+              <>
+                It didn’t send. Message me on <a href={contact.telegram.href}>Telegram</a>.
+              </>
+            )}
+          </p>
+        </form>
+      </div>
+    </section>
   );
 }

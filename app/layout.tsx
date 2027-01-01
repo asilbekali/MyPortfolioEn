@@ -1,41 +1,30 @@
-import type { Metadata } from "next";
-import { Inter, Kode_Mono } from "next/font/google";
-import "./globals.css";
-import ResponsiveAppBar from "@/components/ResponsiveBar";
-import SmoothScroll from "@/components/SmoothScroll";
-import { ContactProvider } from "@/components/ContactModal";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { ThemeProvider } from "@/context/context/ThemeContext";
+import "./site.css";
+import { siteUrl } from "@/lib/site";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const kodeMono = Kode_Mono({
-  variable: "--font-kode-mono",
-  subsets: ["latin"],
-});
+const title = "Asilbek Abdugafforov, software engineer";
+const description =
+  "Software engineer and founder of TH-Labs. I build software that helps people understand each other.";
 
 export const metadata: Metadata = {
-  title: "Asilbek — Full-Stack Software Engineer",
-  description:
-    "Full-Stack Software Engineer building scalable backend systems and modern web apps with Node.js, NestJS, Prisma, React & Next.js.",
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: "%s | Asilbek Abdugafforov" },
+  description,
+  openGraph: { title, description, url: "/", siteName: "Asilbek Abdugafforov", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image", title, description },
 };
+
+export const viewport: Viewport = { themeColor: "#0a0605" };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${kodeMono.variable} antialiased`}>
-        <ThemeProvider>
-          <AppRouterCacheProvider>
-            <ContactProvider>
-              <SmoothScroll />
-              <ResponsiveAppBar />
-              {children}
-            </ContactProvider>
-          </AppRouterCacheProvider>
-        </ThemeProvider>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        {children}
       </body>
     </html>
   );

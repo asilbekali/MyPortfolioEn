@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# blog posts saved while testing on this computer
+/.blog-data
+
+!.env.example
+
+# the previous design, kept on this computer only
+/_old-design

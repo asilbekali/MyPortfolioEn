@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // WebP is quicker to prepare than AVIF, so photos show up sooner on the first visit.
+  images: { formats: ["image/webp"] },
 };
 
 export default nextConfig;
