@@ -75,11 +75,13 @@ export default async function Home() {
                   <span className="fy">All posts</span>
                 </Link>
               </div>
-              <div className="posts">
+              <ul className={`posts ${posts.length < 3 ? "posts-few" : ""}`}>
                 {posts.map((p) => (
-                  <PostCard key={p.id} post={p} />
+                  <li key={p.id} data-in="drop">
+                    <PostCard post={p} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
         </div>

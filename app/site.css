@@ -469,30 +469,73 @@ li:hover > .mark svg { stroke: var(--red); }
 .viewer :focus-visible { outline-color: #fff; }
 @keyframes drop { from { opacity: 0; transform: translateY(-40px) rotate(-5deg) scale(1.06); } }
 
-/* Blog */
-.posts { display: grid; gap: 48px 32px; margin-top: 44px; }
+/* Blog: every post is a print on the table */
+.posts { display: grid; gap: 64px 34px; margin-top: 64px; align-items: start; }
 @media (min-width: 640px) { .posts { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1000px) { .posts { grid-template-columns: repeat(3, 1fr); } }
-.post a { display: block; }
-.post-cover { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: var(--mist); margin-bottom: 14px; }
-.post-cover img, .post-cover video { width: 100%; height: 100%; object-fit: cover; }
-.post-cover span { position: absolute; left: 12px; bottom: 12px; padding: 3px 10px; border-radius: 4px; background: rgb(10 6 5 / .82); color: #fff; font-size: .9rem; }
-.post time, .article time { color: var(--soft); font-size: .98rem; }
-.post h3 { font-size: 1.4rem; line-height: 1.25; margin-top: 4px; overflow-wrap: anywhere; }
-.post p { color: var(--soft); margin-top: 8px; }
-.post a:hover h3 { color: var(--red); }
-.blog { padding-block: clamp(48px, 7vw, 96px) 120px; min-height: 76svh; }
-.blog h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin-bottom: 16px; }
-.empty { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
-.empty a, .article p a { color: var(--red); text-decoration: underline; text-underline-offset: 4px; }
-.article { max-width: 760px; margin-inline: auto; padding: clamp(36px, 5vw, 64px) var(--edge) 120px; min-height: 76svh; }
-.article time { display: block; margin-top: 36px; }
-.article h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); margin-top: 8px; overflow-wrap: anywhere; }
-.article img, .article video { width: 100%; height: auto; max-height: 84svh; object-fit: contain; background: var(--mist); border-radius: 4px; margin-top: 26px; }
-.article p { font: 400 1.2rem/1.7 var(--book); white-space: pre-line; overflow-wrap: anywhere; margin-top: 1.3em; }
+@media (min-width: 1000px) { .posts { grid-template-columns: repeat(3, 1fr); } .posts-few { grid-template-columns: repeat(2, minmax(0, 480px)); } }
+.posts > li:nth-child(3n + 1) { rotate: -1.6deg; } .posts > li:nth-child(3n + 2) { rotate: 1.3deg; translate: 0 18px; } .posts > li:nth-child(3n) { rotate: -.6deg; }
+.posts > .swap { animation: lay .7s var(--ease) backwards; } .posts > .swap:nth-child(2) { animation-delay: .08s; } .posts > .swap:nth-child(3) { animation-delay: .16s; } .posts > .swap:nth-child(n + 4) { animation-delay: .24s; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; }
+.kinds .chip { background-color: var(--paper); }
+.torn-end { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; }
+.post > a { position: relative; display: block; }
+.print { display: block; background: #fff; padding: 11px 11px 0; box-shadow: 0 1px 2px rgb(40 15 8 / .2), 0 18px 34px -16px rgb(40 15 8 / .45); transition: transform .55s var(--spring); }
+.print-1 { position: relative; z-index: 2; }
+.print-2, .print-3 { position: absolute; inset: 0 0 auto; padding-bottom: 11px; }
+.print-2 { transform: rotate(4deg) translate(8px, -4px); } .print-3 { transform: rotate(-4.5deg) translate(-8px, 0); }
+.print img, .print video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: scale .8s var(--ease); }
+.post-cover { position: relative; display: block; overflow: hidden; background: #ddd4cf; }
+.post-more { position: absolute; right: 10px; bottom: 8px; padding: 5px 13px 3px; background: var(--red); color: #fff; font-size: 1.25rem; rotate: -3deg; }
+.post-play { position: absolute; left: 50%; top: 50%; width: 66px; margin: -33px 0 0 -33px; padding: 16px; border-radius: 50%; background: var(--red); fill: #fff; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; transition: transform .5s var(--spring), opacity .3s; }
+.post-foot { display: block; padding: 14px 8px 20px; }
+.post time { display: block; font-size: 1.45rem; color: var(--red); }
+.post h3 { position: relative; width: fit-content; margin-top: 4px; font-size: 1.4rem; line-height: 1.22; overflow-wrap: anywhere; }
+.post-text { display: block; margin-top: 9px; color: var(--soft); line-height: 1.5; }
+.post-note .print-1 { padding: 34px 20px 4px 46px; background: linear-gradient(90deg, transparent 33px, rgb(207 38 23 / .45) 33px 34.5px, transparent 34.5px), repeating-linear-gradient(#fff 0 33px, #d9e0e8 33px 34px); }
+.post-lines { display: block; font: 400 1.5rem/34px var(--hand); white-space: pre-line; overflow-wrap: anywhere; }
+.post-note .post-foot { padding-inline: 0; }
+.motion .post .ink { opacity: 0; transition: opacity .2s; }
+.motion .post .ink path { stroke-dashoffset: 1 !important; transition: stroke-dashoffset .6s ease-in-out !important; }
+@media (hover: hover) {
+  .post > a:hover .print-1 { transform: translateY(-8px) rotate(1deg); }
+  .post > a:hover .print-2 { transform: rotate(10deg) translate(30px, -16px); } .post > a:hover .print-3 { transform: rotate(-11deg) translate(-30px, -10px); }
+  .post > a:hover .post-cover :is(img, video) { scale: 1.06; }
+  .post > a:hover .post-play { transform: scale(1.5); opacity: 0; }
+  .motion .post > a:hover .ink { opacity: 1; }
+  .motion .post > a:hover .ink path { stroke-dashoffset: 0 !important; }
+}
+.post > a:focus-visible { outline-offset: 8px; }
+html:not(.motion) .post .ink { display: none; }
 
+.blog { min-height: 82svh; padding-block: clamp(56px, 7vw, 104px) 150px; }
+.blog h1, .article h1 { position: relative; width: fit-content; }
+.blog h1 { font-size: clamp(3.2rem, 9vw, 7rem); letter-spacing: -.05em; line-height: 1; }
+.blog-sub { margin-top: 34px; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--red); rotate: -1.5deg; transform-origin: 0 50%; }
+.blog .lead { margin-top: 20px; } .blog .lead + p { margin-top: 24px; }
+.empty { position: relative; max-width: 560px; margin-top: 64px; padding: 54px 34px 40px 62px; rotate: -1.4deg; box-shadow: 0 1px 2px rgb(40 15 8 / .2), 0 24px 44px -20px rgb(40 15 8 / .5); background: linear-gradient(90deg, transparent 44px, rgb(207 38 23 / .45) 44px 45.5px, transparent 45.5px), repeating-linear-gradient(#fff 0 33px, #d9e0e8 33px 34px); }
+.empty .hand { font-size: clamp(2.2rem, 6vw, 3.2rem); }
+.empty-pen { display: block; width: 220px; margin: 6px 0 20px; fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; overflow: visible; }
+.empty-pen path { stroke-dasharray: 1; animation: write 4.5s ease-in-out infinite; }
+@keyframes write { 0% { stroke-dashoffset: 1; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+.empty > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
-.post-cover img, .post-cover video { transition: scale .7s var(--ease); } .post a:hover :is(img, video) { scale: 1.05; }
+.article { max-width: 1000px; padding-block: clamp(36px, 5vw, 64px) 40px; }
+.article-back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 550; }
+.article-back svg { width: 22px; fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--spring); }
+.article-back:hover svg { transform: translateX(-6px); }
+.article time { display: block; margin-top: 30px; font-size: 1.9rem; color: var(--red); }
+.article h1 { margin-top: 4px; font-size: clamp(2.3rem, 6vw, 4.4rem); letter-spacing: -.04em; line-height: 1.05; overflow-wrap: anywhere; }
+.sheet { display: grid; gap: 40px 30px; margin-top: 62px; align-items: center; }
+.sheet .photo { rotate: -1deg; padding-bottom: 12px; justify-self: center; max-width: 100%; }
+.sheet .photo:nth-child(even) { rotate: 1.4deg; } .sheet .photo:hover { rotate: 0deg; }
+.sheet .photo button { display: block; cursor: zoom-in; }
+.sheet .photo :is(img, video) { display: block; width: auto; height: auto; max-width: 100%; max-height: 78svh; background: #ddd4cf; }
+@media (min-width: 720px) { .sheet-many { grid-template-columns: 1fr 1fr; } .sheet-many .photo:nth-child(3n + 1):not(.tall):not(:last-child) { grid-column: 1 / -1; } }
+.article-text { max-width: 700px; margin: 50px auto 0; }
+.article-text p { font: 400 1.24rem/1.72 var(--book); white-space: pre-line; overflow-wrap: anywhere; } .article-text p + p { margin-top: 1.2em; }
+.article-text a { color: var(--red); text-decoration: underline; text-underline-offset: 4px; }
+.article-end { max-width: 700px; margin: 44px auto 0; }
+.more-posts { padding-block: 90px 120px; }
 .paper { padding-bottom: 60px; }
 
 /* Contact */

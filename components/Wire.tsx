@@ -10,6 +10,9 @@ const ROUTE: [string, "left" | "right"][] = [
   ["record", "right"],
   ["moments", "left"],
   ["contact", "right"],
+  // The blog
+  ["posts", "left"],
+  ["more", "right"],
 ];
 
 /**
@@ -29,6 +32,8 @@ export default function Wire() {
     let frame = 0;
 
     const build = () => {
+      // The page may already be leaving.
+      if (!svg.current || !path.current) return;
       const w = document.documentElement.clientWidth;
       const at = (sel: string) => {
         const r = document.querySelector(sel)?.getBoundingClientRect();
@@ -37,21 +42,30 @@ export default function Wire() {
       const hero = at(".hero");
       const bulb = at(".bulb");
       const stage = document.querySelector<HTMLElement>(".hero-stage");
-      if (!hero || !bulb || !stage) return;
+      if (!bulb) return;
 
       const inset = Math.max(w - 1288, 0) / 2 + Math.min(Math.max(w * 0.045, 20), 64);
       const gap = Math.min(44, inset * 0.55);
       const turn = w < 700 ? 80 : 130;
       const side = { left: inset - gap, right: w - inset + gap };
 
-      // Out of the base of the generator, one curl beside the words "scroll down", then off the page.
-      const sx = stage.offsetLeft + stage.offsetWidth * 0.545 - (w < 861 ? stage.offsetWidth * 0.48 : 0);
-      const sy = stage.offsetTop + stage.offsetHeight * 0.84;
       const mid = w / 2 - (w < 700 ? 0 : 70);
-      const low = hero.h - (w < 861 ? 96 : 74);
-      let d = `M${sx} ${sy}C${sx - 30} ${low} ${mid + 120} ${low} ${mid} ${low}c-46 0-46-46 0-46c46 0 46 46 0 60`;
+      let d: string;
       let x = mid;
-      let y = low + 14;
+      let y: number;
+      if (hero && stage) {
+        // Out of the base of the generator, one curl beside the words "scroll down", then off the page.
+        const sx = stage.offsetLeft + stage.offsetWidth * 0.545 - (w < 861 ? stage.offsetWidth * 0.48 : 0);
+        const sy = stage.offsetTop + stage.offsetHeight * 0.84;
+        const low = hero.h - (w < 861 ? 96 : 74);
+        d = `M${sx} ${sy}C${sx - 30} ${low} ${mid + 120} ${low} ${mid} ${low}c-46 0-46-46 0-46c46 0 46 46 0 60`;
+        y = low + 14;
+      } else {
+        // On other pages it comes out from under the menu, on the right.
+        x = side.right;
+        y = at(".nav")?.h ?? 72;
+        d = `M${x} ${y}`;
+      }
 
       for (const [id, where] of ROUTE) {
         const s = at(`#${id}`);
@@ -108,6 +122,7 @@ export default function Wire() {
     };
 
     const run = () => {
+      if (!path.current || !head.current) return;
       const to = goal();
       now += (to - now) * 0.11;
       if (Math.abs(to - now) < 0.5) now = to;
