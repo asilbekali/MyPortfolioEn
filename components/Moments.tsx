@@ -4,10 +4,13 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import Count from "@/components/Count";
 import { Underline } from "@/components/Ink";
-import { moments } from "@/data/content";
+import { useLanguage } from "@/components/Language";
+import type { moments as all } from "@/data/content";
+import type { In } from "@/lib/lang";
 import { holdScroll } from "@/lib/scroll";
 
-export default function Moments() {
+export default function Moments({ moments }: { moments: In<typeof all> }) {
+  const { w } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [i, setI] = useState(0);
   const m = moments[i];
@@ -17,7 +20,7 @@ export default function Moments() {
     <section className="section moments-section" id="moments">
       <div className="wrap">
         <h2 data-in>
-          Photos
+          {w.photos.title}
           <Underline />
         </h2>
         <div className="moments">
@@ -26,7 +29,7 @@ export default function Moments() {
               <span className="tape" />
               <button
                 type="button"
-                aria-label={`Open photo: ${p.text}`}
+                aria-label={`${w.photos.open} ${p.text}`}
                 onClick={() => {
                   setI(n);
                   dialog.current?.showModal();
@@ -46,7 +49,7 @@ export default function Moments() {
       <dialog
         ref={dialog}
         className="viewer"
-        aria-label="Photo"
+        aria-label={w.photos.one}
         data-lenis-prevent
         onClose={() => holdScroll(false)}
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
@@ -61,13 +64,13 @@ export default function Moments() {
         </div>
         <div className="viewer-bar">
           <button type="button" className="btn btn-glass" onClick={() => step(-1)}>
-            <span className="fy">Back</span>
+            <span className="fy">{w.back}</span>
           </button>
           <button type="button" className="btn btn-glass" onClick={() => step(1)}>
-            <span className="fy">Next</span>
+            <span className="fy">{w.next}</span>
           </button>
           <button type="button" className="btn btn-main" onClick={() => dialog.current?.close()}>
-            <span className="fy">Close</span>
+            <span className="fy">{w.close}</span>
           </button>
         </div>
       </dialog>

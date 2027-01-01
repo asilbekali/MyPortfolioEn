@@ -1,7 +1,7 @@
 import { countView, statsReady } from "@/lib/stats";
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|headless|lighthouse|monitor|curl|python|axios/i;
-const PAGE = /^\/(blog(\/g?\d{1,20})?)?$/;
+const PAGE = /^\/(lab|books|blog(\/g?\d{1,20})?)?$/;
 
 const recent = new Map<string, number[]>();
 /** Nobody reads more than 30 pages a minute. */

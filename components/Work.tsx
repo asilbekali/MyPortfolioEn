@@ -3,15 +3,18 @@ import Image from "next/image";
 import Count from "@/components/Count";
 import { Arrow, Underline } from "@/components/Ink";
 import Smaller from "@/components/Smaller";
-import { making, partners, projects } from "@/data/content";
+import { making, partners, projects, smaller } from "@/data/content";
+import { words } from "@/data/words";
+import { pick, type Lang } from "@/lib/lang";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 
-function ThLabs() {
+function ThLabs({ lang }: { lang: Lang }) {
+  const w = pick(words, lang).work;
   return (
     <>
       <ol className="making">
-        {making.map((t, n) => (
+        {pick(making, lang).map((t, n) => (
           <li key={t} data-in="drop">
             <span className="tape" />
             <b className="hand">{n + 1}</b>
@@ -23,9 +26,9 @@ function ThLabs() {
       </ol>
       <div className="today" data-in="drop">
         <span className="tape" />
-        <h3 className="hand">TH-Labs works with</h3>
+        <h3 className="hand">{w.partners}</h3>
         <ul>
-          {partners.map((c) => {
+          {pick(partners, lang).map((c) => {
             const body = (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -48,22 +51,23 @@ function ThLabs() {
             );
           })}
         </ul>
-        <p className="hand">and more people and companies keep joining</p>
+        <p className="hand">{w.more}</p>
       </div>
     </>
   );
 }
 
-export default function Work() {
+export default function Work({ lang }: { lang: Lang }) {
+  const w = pick(words, lang).work;
   return (
     <section id="work" className="section">
       <div className="wrap">
         <h2 data-in>
-          Things I built
+          {w.title}
           <Underline />
         </h2>
 
-        {projects.map((p, n) => {
+        {pick(projects, lang).map((p, n) => {
           const shot = (
             <>
               <Image src={p.image} alt={p.alt} width={1904} height={1190} sizes="(min-width: 900px) 58vw, 100vw" />
@@ -74,7 +78,7 @@ export default function Work() {
             <Fragment key={p.name}>
               <article className={`project ${n % 2 ? "project-flip" : ""}`}>
                 {p.links.length ? (
-                  <a className="shot" data-in href={p.links[0].href} aria-label={`Open ${p.name}`} {...ext}>
+                  <a className="shot" data-in href={p.links[0].href} aria-label={`${w.open} ${p.name}`} {...ext}>
                     {shot}
                   </a>
                 ) : (
@@ -96,7 +100,7 @@ export default function Work() {
                   <p>{p.text}</p>
                   {p.links.length > 0 && (
                     <div className="proof">
-                      <span className="hand">Look</span>
+                      <span className="hand">{w.look}</span>
                       <ul>
                         {p.links.map((l) => (
                           <li key={l.href}>
@@ -111,15 +115,15 @@ export default function Work() {
                   )}
                 </div>
               </article>
-              {n === 0 && <ThLabs />}
+              {n === 0 && <ThLabs lang={lang} />}
             </Fragment>
           );
         })}
 
         <h3 className="hand smaller-title" data-in>
-          and some smaller ones
+          {w.smaller}
         </h3>
-        <Smaller />
+        <Smaller smaller={pick(smaller, lang)} />
       </div>
     </section>
   );

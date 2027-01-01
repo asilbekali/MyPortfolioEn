@@ -1,6 +1,8 @@
 import Count from "@/components/Count";
 import { Arrow, Circle, Underline } from "@/components/Ink";
 import { record, type Entry } from "@/data/content";
+import { words } from "@/data/words";
+import { pick, type Lang } from "@/lib/lang";
 
 const paths: Record<NonNullable<Entry["icon"]>, string> = {
   trophy: "M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4c0 3 1 4.5 3.5 5M17 6h3c0 3-1 4.5-3.5 5M12 14v4M8 20h8",
@@ -8,15 +10,15 @@ const paths: Record<NonNullable<Entry["icon"]>, string> = {
   school: "M2 9l10-5 10 5-10 5L2 9ZM6 11.5V17c3.5 2.5 8.5 2.5 12 0v-5.500M22 9v6",
 };
 
-export default function Record() {
+export default function Record({ lang }: { lang: Lang }) {
   return (
     <section className="section record" id="record">
       <div className="wrap">
         <h2 data-in>
-          Achievements
+          {words.record.title[lang]}
           <Underline />
         </h2>
-        {record.map((g) => (
+        {pick(record, lang).map((g) => (
           <div className="record-group" key={g.group}>
             <h3 data-in>{g.group}</h3>
             <ul>

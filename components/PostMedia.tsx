@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLanguage } from "@/components/Language";
 import type { Media } from "@/lib/posts";
 import { holdScroll } from "@/lib/scroll";
 
 /** The pictures of a post, taped to the page. A click makes a photo big. */
 export default function PostMedia({ media, title }: { media: Media[]; title: string }) {
+  const { w } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const photos = media.filter((m) => m.type === "photo");
   const [i, setI] = useState(0);
@@ -22,7 +24,7 @@ export default function PostMedia({ media, title }: { media: Media[]; title: str
           ) : (
             <button
               type="button"
-              aria-label="Make this photo bigger"
+              aria-label={w.photos.bigger}
               onClick={() => {
                 setI(photos.indexOf(m));
                 dialog.current?.showModal();
@@ -40,7 +42,7 @@ export default function PostMedia({ media, title }: { media: Media[]; title: str
         <dialog
           ref={dialog}
           className="viewer"
-          aria-label="Photo"
+          aria-label={w.photos.one}
           data-lenis-prevent
           onClose={() => holdScroll(false)}
           onClick={(e) => e.target === dialog.current && dialog.current.close()}
@@ -57,15 +59,15 @@ export default function PostMedia({ media, title }: { media: Media[]; title: str
             {photos.length > 1 && (
               <>
                 <button type="button" className="btn btn-glass" onClick={() => step(-1)}>
-                  <span className="fy">Back</span>
+                  <span className="fy">{w.back}</span>
                 </button>
                 <button type="button" className="btn btn-glass" onClick={() => step(1)}>
-                  <span className="fy">Next</span>
+                  <span className="fy">{w.next}</span>
                 </button>
               </>
             )}
             <button type="button" className="btn btn-main" onClick={() => dialog.current?.close()}>
-              <span className="fy">Close</span>
+              <span className="fy">{w.close}</span>
             </button>
           </div>
         </dialog>

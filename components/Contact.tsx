@@ -3,13 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Glyph from "@/components/Glyph";
 import { Torn, Underline } from "@/components/Ink";
+import { useLanguage } from "@/components/Language";
 import { contact } from "@/data/content";
-
-const ideas = [
-  { label: "A project", text: "Hi Asilbek, I have a project for you: " },
-  { label: "TH-Labs", text: "Hi Asilbek, I want to try TH-Labs. " },
-  { label: "Just saying hi", text: "Hi Asilbek! " },
-];
 
 const ways = [
   { name: "Telegram", icon: "telegram", href: contact.telegram.href },
@@ -22,6 +17,7 @@ const ways = [
 type State = "idle" | "sending" | "sent" | "slow" | "failed";
 
 export default function Contact() {
+  const w = useLanguage().w.contact;
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState("");
 
@@ -50,7 +46,7 @@ export default function Contact() {
       <div className="wrap">
         <div>
           <h2 data-in>
-            Let’s talk
+            {w.title}
             <Underline />
           </h2>
           <ul className="reach">
@@ -68,23 +64,23 @@ export default function Contact() {
         <form onSubmit={submit} data-in="drop">
           <span className="tape" />
           <div className="ideas">
-            {ideas.map((t) => (
+            {w.ideas.map((t) => (
               <button key={t.label} type="button" className="chip" onClick={() => setMessage(t.text)}>
                 {t.label}
               </button>
             ))}
           </div>
           <label>
-            Your message
+            {w.message}
             <textarea className="hand" name="message" rows={5} required maxLength={3000} value={message} onChange={(e) => setMessage(e.target.value)} />
           </label>
           <div className="two">
             <label>
-              Your name
+              {w.name}
               <input className="hand" name="name" required maxLength={80} autoComplete="name" />
             </label>
             <label>
-              Email or Telegram
+              {w.reply}
               <input className="hand" name="reply" required maxLength={120} autoComplete="email" />
             </label>
           </div>
@@ -93,14 +89,14 @@ export default function Contact() {
             <input name="website" tabIndex={-1} autoComplete="off" />
           </label>
           <button type="submit" className="btn btn-main" disabled={state === "sending"}>
-            <span className="fy">{state === "sending" ? "Sending" : "Send message"}</span>
+            <span className="fy">{state === "sending" ? w.sending : w.send}</span>
           </button>
           <p className="status" role="status">
-            {state === "sent" && "Sent. I’ll write back soon."}
-            {state === "slow" && "Too many messages. Try again in 10 minutes."}
+            {state === "sent" && w.sent}
+            {state === "slow" && w.slow}
             {state === "failed" && (
               <>
-                It didn’t send. Message me on <a href={contact.telegram.href}>Telegram</a>.
+                {w.failed} <a href={contact.telegram.href}>Telegram</a>
               </>
             )}
           </p>

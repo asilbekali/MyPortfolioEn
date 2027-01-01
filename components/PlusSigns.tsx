@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/Language";
+import { plural } from "@/lib/lang";
 
 const BOX = 56;
 const COLS = 13;
@@ -20,6 +22,7 @@ type Way = keyof typeof ways;
 
 /** The kindergarten trick: 14 lines make 7 plus signs one by one, or 13 with one long line. */
 export default function PlusSigns({ active }: { active: boolean }) {
+  const { lang, w } = useLanguage();
   const [way, setWay] = useState<Way>("mine");
   const [drawn, setDrawn] = useState(ways.mine.length);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -49,7 +52,7 @@ export default function PlusSigns({ active }: { active: boolean }) {
 
   return (
     <div className="plus">
-      <svg viewBox={`0 0 ${COLS * BOX} ${BOX * ROWS}`} role="img" aria-label="A squared notebook page with plus signs in its boxes">
+      <svg viewBox={`0 0 ${COLS * BOX} ${BOX * ROWS}`} role="img" aria-label={w.plus.label}>
         <g className="plus-grid">
           {Array.from({ length: COLS + 1 }, (_, n) => (
             <path key={`v${n}`} d={`M${n * BOX} 0V${BOX * ROWS}`} />
@@ -64,14 +67,14 @@ export default function PlusSigns({ active }: { active: boolean }) {
       </svg>
       <div className="plus-bar">
         <p>
-          <b>{drawn}</b> {drawn === 1 ? "line" : "lines"}, <b>{signs}</b> plus {signs === 1 ? "sign" : "signs"}
+          <b>{drawn}</b> {plural(lang, drawn, w.plus.lines)}, <b>{signs}</b> {plural(lang, signs, w.plus.signs)}
         </p>
         <div>
           <button type="button" className="chip" aria-pressed={way === "slow"} onClick={() => draw("slow")}>
-            Slow way
+            {w.plus.slow}
           </button>
           <button type="button" className="chip" aria-pressed={way === "mine"} onClick={() => draw("mine")}>
-            My way
+            {w.plus.mine}
           </button>
         </div>
       </div>

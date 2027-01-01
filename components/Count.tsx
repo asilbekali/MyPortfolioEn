@@ -45,5 +45,5 @@ function Num({ value }: { value: string }) {
 
 /** Text in which every number counts up when it comes into view. */
 export default function Count({ children }: { children: string }) {
-  return children.split(/(\d[\d,]*)/).map((part, i) => (i % 2 ? <Num key={i} value={part} /> : part));
+  return children.split(/(\d(?:[\d,]*\d)?)/).map((part, i) => (i % 2 ? <Num key={i} value={part} /> : part));
 }

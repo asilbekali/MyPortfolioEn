@@ -14,16 +14,18 @@ import { del, list, put } from "@vercel/blob";
 
 export type Media = { type: "photo" | "video"; url: string; width: number; height: number };
 
-type Part = { lead: boolean; date: number; messageId: number; text: string; media?: Media };
+/** Posts from /admin have their title in a field. In posts from Telegram the first line is the title. */
+type Part = { lead: boolean; date: number; messageId: number; text: string; title?: string; media?: Media };
 
 export type Post = { id: string; date: number; title: string; body: string; media: Media[] };
 
 const LOCAL = path.join(process.cwd(), ".blog-data");
-const onVercelBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+export const onVercelBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 export const storageReady = () => onVercelBlob() || !process.env.VERCEL;
 
-async function write(name: string, body: string | Buffer, contentType: string) {
+/** Saves a file and gives back its address. */
+export async function write(name: string, body: string | Buffer, contentType: string) {
   if (onVercelBlob()) {
     const blob = await put(name, body, {
       access: "public",
@@ -66,12 +68,55 @@ export const saveMedia = (post: string, messageId: number, ext: string, bytes: B
 
 export const postExists = async (post: string) => (await names(`blog/posts/${post}/`)).length > 0;
 
+type Found = Awaited<ReturnType<typeof names>>;
+
+async function remove(files: Found) {
+  if (!files.length) return;
+  if (onVercelBlob()) await del(files.map((f) => f.url.split("?")[0]));
+  else await Promise.all(files.map((f) => fs.unlink(f.url).catch(() => {})));
+}
+
+export const removeFolder = async (prefix: string) => remove(await names(prefix));
+
 export async function removePost(post: string) {
   const files = [...(await names(`blog/posts/${post}/`)), ...(await names(`blog/media/${post}/`))];
-  if (!files.length) return false;
-  if (onVercelBlob()) await del(files.map((f) => f.url.split("?")[0]));
-  else await Promise.all(files.map((f) => fs.unlink(f.url)));
-  return true;
+  await remove(files);
+  return files.length > 0;
+}
+
+/** Writes a whole post from /admin: a new one, or a changed one that may have come from Telegram. */
+export async function savePost(post: string, next: { title: string; text: string; media: Media[] }) {
+  const before = await names(`blog/posts/${post}/`);
+  const old = (await Promise.all(before.map(readPart))).sort((a, b) => a.messageId - b.messageId).find((p) => p.lead);
+  // Keep the number of the first message, so an edit in Telegram still finds its post.
+  const first = old?.messageId ?? 1;
+  const date = old?.date ?? Math.floor(Date.now() / 1000);
+
+  const parts: Part[] = [{ lead: true, date, messageId: first, text: next.text, title: next.title, media: next.media[0] }];
+  next.media.slice(1).forEach((media, i) => parts.push({ lead: false, date, messageId: first + 1 + i, text: "", media }));
+  for (const p of parts) await savePart(post, p);
+
+  const keep = new Set(parts.map((p) => partName(post, p.messageId)));
+  const used = next.media.map((m) => m.url.split("/").pop());
+  const media = await names(`blog/media/${post}/`);
+  await remove([...before.filter((f) => !keep.has(f.name)), ...media.filter((f) => !used.includes(f.name.split("/").pop()))]);
+}
+
+async function readPart({ url }: { url: string }) {
+  return (onVercelBlob() ? await (await fetch(url)).json() : JSON.parse(await fs.readFile(url, "utf8"))) as Part;
+}
+
+/** A file that write() saved, as JSON. `address` is what write() gave back. */
+export async function readSaved<T>(address: string): Promise<T> {
+  if (/^https:/.test(address)) {
+    const res = await fetch(address);
+    if (!res.ok) throw new Error(`Storage answered ${res.status}`);
+    return (await res.json()) as T;
+  }
+  const root = path.join(LOCAL, "blog", "media");
+  const file = path.resolve(root, address.replace("/api/blog-media/", ""));
+  if (!file.startsWith(root + path.sep)) throw new Error("Wrong address");
+  return JSON.parse(await fs.readFile(file, "utf8")) as T;
 }
 
 export async function getPosts(): Promise<Post[]> {
@@ -80,9 +125,7 @@ export async function getPosts(): Promise<Post[]> {
 
   await Promise.all(
     files.map(async ({ name, url }) => {
-      const part = onVercelBlob()
-        ? ((await (await fetch(url)).json()) as Part)
-        : (JSON.parse(await fs.readFile(url, "utf8")) as Part);
+      const part = await readPart({ url });
       const id = name.split("/")[2];
       groups.set(id, [...(groups.get(id) || []), part]);
     }),
@@ -94,14 +137,14 @@ export async function getPosts(): Promise<Post[]> {
     const lead = parts.find((p) => p.lead);
     if (!lead) continue;
     const media = parts.flatMap((p) => (p.media ? [p.media] : []));
-    if (!lead.text && !media.length) continue;
+    if (!lead.text && !lead.title && !media.length) continue;
     const [first = "", ...rest] = lead.text.trim().split("\n");
     // A long first line is a paragraph, not a title.
-    const titled = first.length <= 90;
+    const titled = lead.title === undefined && first.length <= 90;
     posts.push({
       id,
       date: lead.date * 1000,
-      title: titled ? first : "",
+      title: lead.title ?? (titled ? first : ""),
       body: (titled ? rest.join("\n") : lead.text).trim(),
       media,
     });

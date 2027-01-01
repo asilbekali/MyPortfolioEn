@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/components/Language";
 
 export default function CopyLink() {
+  const { w } = useLanguage();
   const [done, setDone] = useState(false);
   return (
     <button
@@ -15,7 +17,7 @@ export default function CopyLink() {
       }}
     >
       <span className="fy" aria-live="polite">
-        {done ? "Link copied" : "Copy the link"}
+        {done ? w.blog.copied : w.blog.copy}
       </span>
     </button>
   );

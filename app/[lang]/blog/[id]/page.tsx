@@ -6,32 +6,38 @@ import CopyLink from "@/components/CopyLink";
 import Count from "@/components/Count";
 import Footer from "@/components/Footer";
 import { Torn, Underline } from "@/components/Ink";
+import Like from "@/components/Like";
 import Motion from "@/components/Motion";
 import Nav from "@/components/Nav";
 import PostCard from "@/components/PostCard";
 import PostMedia from "@/components/PostMedia";
 import Wire from "@/components/Wire";
+import { words } from "@/data/words";
 import { formatDate } from "@/lib/date";
+import { localPath, pick, type Lang } from "@/lib/lang";
+import { alternates, shareImage } from "@/lib/meta";
 import { getPosts } from "@/lib/posts";
 
 export const revalidate = 86400;
 export const generateStaticParams = async () => [];
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ lang: Lang; id: string }> };
 
 const find = cache(async (id: string) => (await getPosts()).find((p) => p.id === id));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await find((await params).id);
-  if (!post) return { title: "Post not found" };
-  const title = post.title || post.body.slice(0, 60) || "Photo";
-  const description = post.body.slice(0, 160) || "A post by Asilbek Abdugafforov.";
+  const { lang, id } = await params;
+  const post = await find(id);
+  if (!post) return { title: words.blog.missing[lang] };
+  const title = post.title || post.body.slice(0, 60) || words.blog.photo[lang];
+  const description = post.body.slice(0, 160) || words.blog.by[lang];
   const photo = post.media.find((m) => m.type === "photo");
   return {
     title,
     description,
-    alternates: { canonical: `/blog/${post.id}` },
-    openGraph: { title, description, type: "article", ...(photo ? { images: [photo.url] } : {}) },
+    alternates: alternates(lang, `/blog/${post.id}`),
+    openGraph: { title, description, type: "article", images: [photo ? photo.url : shareImage] },
+    twitter: { card: "summary_large_image", title, description, images: [photo ? photo.url : shareImage] },
   };
 }
 
@@ -53,7 +59,9 @@ function Text({ text }: { text: string }) {
 }
 
 export default async function PostPage({ params }: Props) {
-  const post = await find((await params).id);
+  const { lang, id } = await params;
+  const w = pick(words, lang).blog;
+  const post = await find(id);
   if (!post) notFound();
 
   const others = (await getPosts()).filter((p) => p.id !== post.id).slice(0, 3);
@@ -64,14 +72,14 @@ export default async function PostPage({ params }: Props) {
       <Nav />
       <main id="main" className="paper">
         <article className="article wrap">
-          <Link className="article-back" href="/blog">
+          <Link className="article-back" href={localPath(lang, "/blog")}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 12H5M11 6l-6 6 6 6" />
             </svg>
-            <span className="ul">All posts</span>
+            <span className="ul">{w.all}</span>
           </Link>
           <time className="hand" dateTime={new Date(post.date).toISOString()} data-in>
-            <Count>{formatDate(post.date)}</Count>
+            <Count>{formatDate(post.date, lang)}</Count>
           </time>
           {post.title && (
             <h1 data-in>
@@ -86,13 +94,14 @@ export default async function PostPage({ params }: Props) {
             </div>
           )}
           <div className="article-end">
+            <Like id={post.id} big />
             <CopyLink />
           </div>
         </article>
         {others.length > 0 && (
           <section className="wrap more-posts" id="more">
             <h2 data-in>
-              More posts
+              {w.more}
               <Underline />
             </h2>
             <ul className={`posts ${others.length < 3 ? "posts-few" : ""}`}>

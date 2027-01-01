@@ -13,6 +13,9 @@ const ROUTE: [string, "left" | "right"][] = [
   // The blog
   ["posts", "left"],
   ["more", "right"],
+  // The lab and the bookshelf
+  ["lab", "left"],
+  ["shelf", "left"],
 ];
 
 /**
@@ -55,8 +58,17 @@ export default function Wire() {
       let y: number;
       if (hero && stage) {
         // Out of the base of the generator, one curl beside the words "scroll down", then off the page.
-        const sx = stage.offsetLeft + stage.offsetWidth * 0.545 - (w < 861 ? stage.offsetWidth * 0.48 : 0);
-        const sy = stage.offsetTop + stage.offsetHeight * 0.84;
+        // Layout positions, because the picture itself moves while you scroll.
+        let left = 0;
+        let top = 0;
+        for (let el: HTMLElement | null = stage; el && !el.classList.contains("hero"); el = el.offsetParent as HTMLElement | null) {
+          left += el.offsetLeft;
+          top += el.offsetTop;
+        }
+        // On upright screens the picture is also shifted by a share of its own width.
+        left += ((parseFloat(getComputedStyle(stage).translate) || 0) / 100) * stage.offsetWidth;
+        const sx = left + stage.offsetWidth * 0.545;
+        const sy = top + stage.offsetHeight * 0.84;
         const low = hero.h - (w < 861 ? 96 : 74);
         d = `M${sx} ${sy}C${sx - 30} ${low} ${mid + 120} ${low} ${mid} ${low}c-46 0-46-46 0-46c46 0 46 46 0 60`;
         y = low + 14;

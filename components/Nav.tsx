@@ -3,21 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
+import { LanguageMenu, useLanguage } from "@/components/Language";
+import { bare } from "@/lib/lang";
 import { goTo } from "@/lib/scroll";
 
 const links = [
-  { href: "/#story", label: "Story" },
-  { href: "/#work", label: "Work" },
-  { href: "/#record", label: "Achievements" },
-  { href: "/#moments", label: "Photos" },
-  { href: "/blog", label: "Blog" },
-];
+  { href: "/#story", label: "story" },
+  { href: "/#work", label: "work" },
+  { href: "/#record", label: "record" },
+  { href: "/#moments", label: "photos" },
+  { href: "/lab", label: "lab" },
+  { href: "/books", label: "books" },
+  { href: "/blog", label: "blog" },
+] as const;
 
 export default function Nav({ overHero = false }: { overHero?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [here, setHere] = useState("");
-  const path = usePathname();
+  const path = bare(usePathname());
+  const { w, to } = useLanguage();
 
   useEffect(() => {
     if (!overHero) return;
@@ -43,30 +48,31 @@ export default function Nav({ overHero = false }: { overHero?: boolean }) {
     setOpen(false);
     if (path !== "/" || !href.startsWith("/#")) return;
     e.preventDefault();
-    history.replaceState(null, "", href);
+    history.replaceState(null, "", to(href));
     goTo(href.slice(1));
   };
 
-  const current = (href: string) => (href === here || (href === "/blog" && path.startsWith("/blog")) ? "true" : undefined);
+  const current = (href: string) => (href === here || (!href.includes("#") && path.startsWith(href)) ? "true" : undefined);
 
   return (
     <header className={`nav ${overHero && !scrolled && !open ? "nav-clear" : ""} ${overHero ? "nav-fixed" : ""}`}>
-      <Link href="/" className="nav-name" onClick={click("/#top")}>
+      <Link href={to("/")} className="nav-name" onClick={click("/#top")}>
         Asilbek Abdugafforov
       </Link>
       <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}>
-        {open ? "Close" : "Menu"}
+        {open ? w.nav.close : w.nav.menu}
       </button>
-      <nav id="menu" aria-label="Main" className={open ? "open" : ""}>
+      <nav id="menu" aria-label={w.nav.main} className={open ? "open" : ""}>
         {links.map((l) => (
-          <Link key={l.href} href={l.href} onClick={click(l.href)} aria-current={current(l.href)}>
-            <span className="ul">{l.label}</span>
+          <Link key={l.href} href={to(l.href)} onClick={click(l.href)} aria-current={current(l.href)}>
+            <span className="ul">{w.nav[l.label]}</span>
           </Link>
         ))}
-        <Link href="/#contact" className="btn btn-glass nav-cta" onClick={click("/#contact")}>
-          <span className="fy">Let’s talk</span>
+        <Link href={to("/#contact")} className="btn btn-glass nav-cta" onClick={click("/#contact")}>
+          <span className="fy">{w.nav.talk}</span>
         </Link>
       </nav>
+      <LanguageMenu />
     </header>
   );
 }

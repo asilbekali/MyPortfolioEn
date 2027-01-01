@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useLanguage } from "@/components/Language";
 import { goTo } from "@/lib/scroll";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -17,6 +18,7 @@ function bolt(x1: number, y1: number, x2: number, y2: number, jag: number) {
 }
 
 export default function Hero() {
+  const w = useLanguage().w.hero;
   const main = useRef<SVGPathElement>(null);
   const side = useRef<SVGPathElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -56,43 +58,45 @@ export default function Hero() {
   }, [spark]);
 
   return (
-    <section className="hero" data-scroll="leave" aria-label="Introduction">
-      <div className="hero-stage" ref={stage}>
-        <Image
-          src="/opening.jpg"
-          alt="Painting of a boy watching a spark jump across an old hand-cranked generator, with lab glass and an early computer around him"
-          fill
-          priority
-          quality={75}
-          sizes="(min-width: 900px) 88vw, 150vw"
-        />
-        <svg viewBox="0 0 1344 756" aria-hidden="true">
-          <path ref={side} className="bolt" />
-          <path ref={main} className="bolt" />
-        </svg>
+    <section className="hero" data-scroll="leave" aria-label={w.label}>
+      <div className="hero-scene">
+        <div className="hero-stage" ref={stage}>
+          <Image
+            src="/opening.jpg"
+            alt={w.picture}
+            fill
+            priority
+            quality={75}
+            sizes="(orientation: portrait) 150vw, 75vw"
+          />
+          <svg viewBox="0 0 1344 756" aria-hidden="true">
+            <path ref={side} className="bolt" />
+            <path ref={main} className="bolt" />
+          </svg>
+        </div>
       </div>
       <div className="hero-text">
         <h1>
-          It <em>shocked</em> me.
-          <br />
-          So I asked why.
+          {w.title.split("/").map((line, n) => (
+            <span key={n}>{line.split("*").map((t, i) => (i % 2 ? <em key={i}>{t}</em> : t))}</span>
+          ))}
         </h1>
         <p>
-          I’m Asilbek. I build software that helps people understand each other.
+          {w.text}
         </p>
       </div>
       <div className="hero-actions">
         <button type="button" className="btn btn-glass" onClick={() => spark(true)} disabled={spinning}>
-          <span className="fy">Make a spark</span>
+          <span className="fy">{w.spark}</span>
         </button>
         <button type="button" className="cue" onClick={() => goTo("#about")}>
-          scroll down
+          {w.down}
           <svg viewBox="0 0 30 44" aria-hidden="true">
             <path pathLength={1} d="M15 3c-4 9 5 14 1 23-1 4-1 8-1 13M5 29c3 4 7 7 10 11 2-5 6-8 10-11" />
           </svg>
         </button>
         <button type="button" className="btn btn-main" onClick={() => goTo("#work")}>
-          <span className="fy">See my work</span>
+          <span className="fy">{w.work}</span>
         </button>
       </div>
     </section>

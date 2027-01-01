@@ -1,5 +1,7 @@
 import { revalidatePath } from "next/cache";
+import { forgetLikes } from "@/lib/likes";
 import { postExists, removePost, saveMedia, savePart, storageReady, type Media } from "@/lib/posts";
+import { langs } from "@/lib/lang";
 import { siteUrl } from "@/lib/site";
 import { statsReady, statsText } from "@/lib/stats";
 import { download, isFromTelegram, ownerId, send, setMenu, type TgFile, type TgMessage } from "@/lib/telegram";
@@ -83,9 +85,8 @@ async function publish(m: TgMessage, edited: boolean) {
 }
 
 function refresh(post: string) {
-  revalidatePath("/");
-  revalidatePath("/blog");
-  revalidatePath(`/blog/${post}`);
+  // The real addresses inside app/[lang], so English is /en here.
+  for (const lang of langs) for (const page of ["", "/blog", `/blog/${post}`]) revalidatePath(`/${lang}${page}`);
 }
 
 export async function POST(request: Request) {
@@ -123,6 +124,7 @@ export async function POST(request: Request) {
       if (!/^g?\d+$/.test(id)) reply = "Write the number of the post, like this: /delete 123";
       else if (await removePost(id)) {
         refresh(id);
+        await forgetLikes(id).catch((e) => console.error("Likes were not removed", e));
         reply = "Removed from the site.";
       } else reply = "There is no post with this number.";
     } else if (!storageReady()) {

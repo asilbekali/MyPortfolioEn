@@ -18,9 +18,9 @@ const files: Partial<Record<GlyphName, string>> = {
   Vercel: "vercel",
 };
 
-export default function Tech({ names, reveal }: { names: readonly GlyphName[]; reveal?: boolean }) {
+export default function Tech({ names, label, reveal }: { names: readonly GlyphName[]; label: string; reveal?: boolean }) {
   return (
-    <ul className="tools" aria-label="Tools">
+    <ul className="tools" aria-label={label}>
       {names.map((n) => (
         <li key={n} data-in={reveal ? "pop" : undefined} style={{ "--brand": colors[n] } as CSSProperties}>
           {files[n] ? (

@@ -2,6 +2,7 @@
 
 import Glyph from "@/components/Glyph";
 import type { CSSProperties } from "react";
+import { LanguageRow, useLanguage } from "@/components/Language";
 import { contact } from "@/data/content";
 import { colors } from "@/data/glyphs";
 import { goTo } from "@/lib/scroll";
@@ -15,6 +16,7 @@ const socials = [
 
 /** `plain` is for pages without the wire, where the bulb is simply on. */
 export default function Footer({ plain = false }: { plain?: boolean }) {
+  const { w } = useLanguage();
   return (
     <footer className={`foot ${plain ? "lit" : ""}`}>
       <div className="wrap">
@@ -23,7 +25,7 @@ export default function Footer({ plain = false }: { plain?: boolean }) {
           <path className="bulb-glass" d="M44 46c0 22-34 32-34 76a50 50 0 0 0 100 0c0-44-34-54-34-76Z" />
           <path className="bulb-thread" d="M50 46v42l-10 26 10-8 10 8 10-8 10 8-10-26V46" />
         </svg>
-        <p className="foot-line hand">Stay curious.</p>
+        <p className="foot-line hand">{w.footer.line}</p>
         <ul>
           {socials.map(([name, icon, href]) => (
             <li key={name}>
@@ -35,9 +37,10 @@ export default function Footer({ plain = false }: { plain?: boolean }) {
           ))}
         </ul>
         <div className="foot-end">
-          <p>© {new Date().getFullYear()} Asilbek Abdugafforov, Tashkent</p>
+          <p>© {new Date().getFullYear()} Asilbek Abdugafforov, {w.footer.city}</p>
+          <LanguageRow />
           <button type="button" className="chip" onClick={() => goTo("#top")}>
-            Back to the top
+            {w.footer.top}
           </button>
         </div>
       </div>

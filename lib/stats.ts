@@ -25,7 +25,7 @@ function redis() {
 
 export const statsReady = () => Boolean(redis());
 
-async function run(commands: Command[]) {
+export async function run(commands: Command[]) {
   const db = redis();
   if (!db) throw new Error("No Redis store");
   const res = await fetch(`${db.url}/pipeline`, {
@@ -41,6 +41,18 @@ async function run(commands: Command[]) {
     if (r.error) throw new Error(r.error);
     return r.result;
   });
+}
+
+/** Reads one saved text for a page. Next.js keeps the answer until something with this tag is saved. */
+export async function readKept(key: string, tag: string) {
+  const db = redis();
+  if (!db) return null;
+  const res = await fetch(`${db.url}/get/${encodeURIComponent(key)}`, {
+    headers: { Authorization: `Bearer ${db.token}` },
+    next: { tags: [tag], revalidate: 86400 },
+  });
+  if (!res.ok) throw new Error(`Redis answered ${res.status}`);
+  return ((await res.json()) as { result: string | null }).result;
 }
 
 /** The date in Tashkent, some days ago, as 2027-01-31. */
@@ -111,6 +123,8 @@ export async function statsText() {
   const pageName = (path: string) => {
     if (path === "/") return "Home page";
     if (path === "/blog") return "Blog";
+    if (path === "/lab") return "Lab";
+    if (path === "/books") return "Bookshelf";
     const post = posts.find((p) => `/blog/${p.id}` === path);
     return post ? `Post “${(post.title || post.body || "Photo").slice(0, 40)}”` : "A removed post";
   };

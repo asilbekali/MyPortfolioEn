@@ -2,12 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { bare } from "@/lib/lang";
 
 const MINE = "not-counted";
 
 /** Tells the site that a page was opened. Open the site once with ?me to keep your own visits out. */
 export default function Visit() {
-  const path = usePathname();
+  const path = bare(usePathname());
   const last = useRef("");
 
   useEffect(() => {
