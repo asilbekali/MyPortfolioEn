@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import "../site.css";
 import { LanguageProvider } from "@/components/Language";
 import Visit from "@/components/Visit";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children, params }: Props) {
           {children}
           <Visit />
         </LanguageProvider>
+        <Analytics />
       </body>
     </html>
   );
